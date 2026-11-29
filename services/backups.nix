@@ -35,6 +35,7 @@ let
     "/var/lib/goatcounter-rb"
     "/var/lib/goatcounter-azg"
     "/var/lib/goatcounter-art"
+    "/var/lib/goatcounter-horseai"
     "/var/lib/caddy"            # TLS certificates, so a rebuild does not re-issue
   ];
 in

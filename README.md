@@ -5,7 +5,7 @@ NixOS configuration for personal VPS infrastructure.
 ## Services
 
 - **Gitea** - Git hosting
-- **GoatCounter** - Analytics (jg, dv, gv, rb, azg instances)
+- **GoatCounter** - Analytics (including a dedicated HorseAI instance)
 - **Woodpecker CI** - CI/CD
 - **Scrob** - Music scrobbling server
 - **Caddy** - Web server / reverse proxy
@@ -107,6 +107,47 @@ sudo -u goatcounter goatcounter db create site \
   -user.email goatcounter-azg@pancakes.email
 sudo systemctl restart goatcounter-azg
 ```
+
+### HorseAI analytics
+
+HorseAI has its own GoatCounter instance at `stats.horseai.dev`, listening
+on localhost port 8088 with database
+`/var/lib/goatcounter-horseai/goatcounter.db`. The instance metadata generates
+the systemd service, Caddy HTTPS route, and DNS helper entry. Its state directory
+is included in the offsite backup configuration (backup credentials must already
+be provisioned on Pond).
+
+To activate:
+
+1. Add an A record for **stats.horseai.dev** pointing to `199.68.196.244`
+   (TTL 300). Keep HorseAI's apex and www records pointing to GitHub Pages.
+   The repository DNS helper updates all configured domains; use a single-record
+   DNS change when deploying just this instance.
+2. Deploy this configuration to Pond using the existing deployment process.
+3. Create the site once on Pond, choosing a dashboard password when prompted:
+
+   ```bash
+   sudo -u goatcounter goatcounter db create site \
+     -db sqlite+/var/lib/goatcounter-horseai/goatcounter.db \
+     -vhost stats.horseai.dev \
+     -user.email goatcounter-horseai@pancakes.email
+   sudo systemctl restart goatcounter-horseai
+   ```
+
+4. Verify `https://stats.horseai.dev` loads and dashboard login works. Add this
+   snippet before `</body>` in HorseAI's `dist/index.html`, then publish the site:
+
+   ```html
+   <script data-goatcounter="https://stats.horseai.dev/count"
+           async src="https://stats.horseai.dev/count.js"></script>
+   ```
+
+5. Visit the public HorseAI site and confirm a page view appears in the dashboard.
+   Referrers will appear when the visitor's browser provides them; blocked trackers
+   and disabled JavaScript mean counts will not include every visit.
+
+For troubleshooting, check `systemctl status goatcounter-horseai caddy` and
+`journalctl -u goatcounter-horseai -n 50` on Pond. Do not commit dashboard passwords.
 
 ## Migration from burrow-systemd
 
