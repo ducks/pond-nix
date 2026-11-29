@@ -51,6 +51,14 @@
     dnsRecords = [ { domain = "agentzen.garden"; host = "stats"; } ];
   }
   {
+    name = "horseai";
+    port = 8088;
+    workDir = "/var/lib/goatcounter-horseai";
+    dbPath = "/var/lib/goatcounter-horseai/goatcounter.db";
+    vhosts = [ "stats.horseai.dev" ];
+    dnsRecords = [ { domain = "horseai.dev"; host = "stats"; } ];
+  }
+  {
     name = "art";
     port = 8085;
     workDir = "/var/lib/goatcounter-art";
