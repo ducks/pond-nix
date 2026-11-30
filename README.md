@@ -195,3 +195,26 @@ and integrity-checks a consistent SQLite copy at 03:00 in
 Offsite delivery requires the existing restic credentials to be provisioned.
 
 Application source and deployment details live in `~/dev/highinference`.
+
+### High Inference analytics
+
+The `highinference` entry in `services/goatcounter-instances.nix` provides
+`stats.highinference.dev` on loopback port 8089. It has its own database at
+`/var/lib/goatcounter-highinference/goatcounter.db` and is included in backup paths.
+The application loads the counter only on its production origin; HTMX filtering
+does not count as a separate page load. The login identity is
+`goatcounter-highinference@pancakes.email`. Initial credentials are stored privately
+on the operator's machine, outside this repository.
+
+The current application image is `highinference:20261130.0.1` (catalog and static
+asset revision; Rust binary remains 20261130.0.0). Its full image ID and archive
+location are pinned in `services/highinference.nix`. The original archive is kept
+for rollback. Import only new snapshots on this update to preserve existing data.
+
+### Repeatable deployment
+
+From clean, merged `main`, run `make deploy`. This pushes main, pulls the exact
+commit in Pond's existing checkout, backs up its configuration, builds, activates,
+and verifies the High Inference health endpoint and backup job. No local source
+files are transferred over SCP. The application image is fetched by Nix from its
+versioned GitHub release, verified by SHA-256. See AGENTS.md for the full workflow.

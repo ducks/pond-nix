@@ -1,14 +1,14 @@
 { pkgs, ... }:
 let
-  image = "highinference:20261130.0.0";
-  # Provision this archive with docker save before activating the module.
-  # Content: sha256:42d0a9e17ef058e5f426b868b92949b93a6f86335ff051028604686c7fbb9f1e
-  archive = "/var/lib/highinference-images/20261130.0.0.tar";
+  image = "highinference:20261130.0.1";
+  archive = pkgs.fetchurl {
+    url = "https://github.com/ducks/highinference/releases/download/v20261130.0.1/highinference-20261130.0.1.tar.gz";
+    hash = "sha256-4VJ+rm+ldkIa3Hame/cUVtc7TBjtcq9L6b0QKQY0i6A=";
+  };
 in {
   virtualisation.docker.enable = true;
   systemd.tmpfiles.rules = [
     "d /var/lib/highinference 0750 10001 10001 -"
-    "d /var/lib/highinference-images 0700 root root -"
     "d /var/backup/highinference 0700 root root -"
   ];
   systemd.services.highinference-image = {
@@ -19,7 +19,7 @@ in {
     serviceConfig.RemainAfterExit = true;
     script = ''
       ${pkgs.docker_29}/bin/docker load -i ${archive}
-      test "$(${pkgs.docker_29}/bin/docker image inspect highinference:local --format '{{.Id}}')" = sha256:42d0a9e17ef058e5f426b868b92949b93a6f86335ff051028604686c7fbb9f1e
+      test "$(${pkgs.docker_29}/bin/docker image inspect highinference:local --format '{{.Id}}')" = sha256:fab63c1f77343a91fbbca97cc04ce5a677232eaf2d3b71369d15ee45a899bbac
       ${pkgs.docker_29}/bin/docker tag highinference:local ${image}
     '';
   };

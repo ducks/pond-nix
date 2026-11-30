@@ -69,4 +69,12 @@
       { domain = "birdhaus.art"; host = "stats"; }
     ];
   }
+  {
+    name = "highinference";
+    port = 8089;
+    workDir = "/var/lib/goatcounter-highinference";
+    dbPath = "/var/lib/goatcounter-highinference/goatcounter.db";
+    vhosts = [ "stats.highinference.dev" ];
+    dnsRecords = [ { domain = "highinference.dev"; host = "stats"; } ];
+  }
 ]
