@@ -1,14 +1,14 @@
 { pkgs, ... }:
 let
   image = "highinference:20261130.0.1";
-  # Provision this archive with docker save before activating the module.
-  # Content: sha256:fab63c1f77343a91fbbca97cc04ce5a677232eaf2d3b71369d15ee45a899bbac
-  archive = "/var/lib/highinference-images/20261130.0.1.tar";
+  archive = pkgs.fetchurl {
+    url = "https://github.com/ducks/highinference/releases/download/v20261130.0.1/highinference-20261130.0.1.tar.gz";
+    hash = "sha256-4VJ+rm+ldkIa3Hame/cUVtc7TBjtcq9L6b0QKQY0i6A=";
+  };
 in {
   virtualisation.docker.enable = true;
   systemd.tmpfiles.rules = [
     "d /var/lib/highinference 0750 10001 10001 -"
-    "d /var/lib/highinference-images 0700 root root -"
     "d /var/backup/highinference 0700 root root -"
   ];
   systemd.services.highinference-image = {
