@@ -201,12 +201,13 @@ Application source and deployment details live in `~/dev/highinference`.
 The `highinference` entry in `services/goatcounter-instances.nix` provides
 `stats.highinference.dev` on loopback port 8089. It has its own database at
 `/var/lib/goatcounter-highinference/goatcounter.db` and is included in backup paths.
-The application loads the counter only on its production origin; HTMX filtering
-does not count as a separate page load. The login identity is
+The application loads the counter only on its production origin; successful searches and filter/sort
+updates count as page views with their query parameters. Search input waits
+400 ms after typing stops, and unchanged results URLs are deduplicated. The login identity is
 `goatcounter-highinference@pancakes.email`. Initial credentials are stored privately
 on the operator's machine, outside this repository.
 
-The current application image is `highinference:20261130.0.1` (catalog and static
+The current application image is `highinference:20261130.0.2` (catalog and static
 asset revision; Rust binary remains 20261130.0.0). Its full image ID and archive
 location are pinned in `services/highinference.nix`. The original archive is kept
 for rollback. Import only new snapshots on this update to preserve existing data.

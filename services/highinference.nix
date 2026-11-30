@@ -1,9 +1,9 @@
 { pkgs, ... }:
 let
-  image = "highinference:20261130.0.1";
+  image = "highinference:20261130.0.2";
   archive = pkgs.fetchurl {
-    url = "https://github.com/ducks/highinference/releases/download/v20261130.0.1/highinference-20261130.0.1.tar.gz";
-    hash = "sha256-4VJ+rm+ldkIa3Hame/cUVtc7TBjtcq9L6b0QKQY0i6A=";
+    url = "https://github.com/ducks/highinference/releases/download/v20261130.0.2/highinference-20261130.0.2.tar.gz";
+    hash = "sha256-qji7pvxKVBpEcl4+g/2AiYuWOocRHEGcgue73DHFj0w=";
   };
 in {
   virtualisation.docker.enable = true;
@@ -19,7 +19,7 @@ in {
     serviceConfig.RemainAfterExit = true;
     script = ''
       ${pkgs.docker_29}/bin/docker load -i ${archive}
-      test "$(${pkgs.docker_29}/bin/docker image inspect highinference:local --format '{{.Id}}')" = sha256:fab63c1f77343a91fbbca97cc04ce5a677232eaf2d3b71369d15ee45a899bbac
+      test "$(${pkgs.docker_29}/bin/docker image inspect highinference:local --format '{{.Id}}')" = sha256:c23c800b87322b9088dc39bf1405218660bb8cfc755f2d636670295b62abf7ad
       ${pkgs.docker_29}/bin/docker tag highinference:local ${image}
     '';
   };
