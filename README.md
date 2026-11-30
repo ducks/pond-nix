@@ -178,3 +178,20 @@ once rolled; an active low-volume log may persist longer, so delete it on your
 chosen retention schedule. A proxy would change the meaning of the direct peer
 IP; forwarded headers are not trusted. Requests from local checks must be
 excluded from observations. Logs and reports must remain private.
+
+### High Inference
+
+`services/highinference.nix` serves `https://highinference.dev` through Caddy.
+The pinned image archive must exist at
+`/var/lib/highinference-images/20261130.0.0.tar` before activation. It is loaded
+and checked against its image ID by `highinference-image.service`; no registry
+credentials are required. The OCI service binds only `127.0.0.1:3067`.
+
+Persistent SQLite lives at `/var/lib/highinference/highinference.sqlite` (UID
+10001). Import snapshots once before the first start. Do not reimport old
+snapshots during subsequent deployments. The `highinference-backup` timer creates
+and integrity-checks a consistent SQLite copy at 03:00 in
+`/var/backup/highinference/registry.sqlite`; that path is included in restic.
+Offsite delivery requires the existing restic credentials to be provisioned.
+
+Application source and deployment details live in `~/dev/highinference`.
