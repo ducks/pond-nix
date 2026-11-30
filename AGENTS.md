@@ -28,8 +28,11 @@ Do not leave a deployment represented only by hand-written files on the server.
 4. Include state in the backup plan. Use a consistent SQLite backup before copying
    WAL databases. Adding a restic path does not mean offsite backups work: check
    credentials exist without reading them, and verify a restore independently.
-5. Back up the affected live configuration and database. Copy only the reviewed
-   modules/import changes; preserve hardware-configuration.nix and unrelated edits.
+5. Push the committed configuration, then fetch/pull that exact revision into
+   Pond's Git checkout. Deploy from that checkout; do not SCP source files from
+   the development machine. Back up the live configuration/database and preserve
+   hardware-configuration.nix and unrelated edits. Obtain application artifacts
+   from a pinned release or build them from the corresponding Git revision.
 6. Run `sudo nixos-rebuild build` on Pond before `sudo nixos-rebuild switch`.
    Resolve evaluation errors rather than permitting insecure packages. Pond already
    selects Docker 29 in woodpecker.nix; use the configured package or docker_29
