@@ -71,3 +71,12 @@ Do not change system.stateVersion as a routine upgrade step. Explain temporary
 restore directories before cleanup; delete only artifacts created for that check,
 never live state or retained backups. Avoid printing secrets from environment,
 service configurations, logs or credential files.
+
+## Deployment command
+
+After merging into a clean local main, run `make deploy`. It pushes main, pulls
+that exact revision into `/home/ducks/pond-nix`, then runs the checked-in
+`scripts/activate.sh`. Activation backs up `/etc/nixos`, installs tracked Nix
+configuration from the server checkout, builds, switches and checks High Inference.
+The host-specific hardware configuration is retained. A dirty checkout or revision
+mismatch stops deployment. Review live drift before invoking the command.

@@ -210,3 +210,11 @@ The current application image is `highinference:20261130.0.1` (catalog and stati
 asset revision; Rust binary remains 20261130.0.0). Its full image ID and archive
 location are pinned in `services/highinference.nix`. The original archive is kept
 for rollback. Import only new snapshots on this update to preserve existing data.
+
+### Repeatable deployment
+
+From clean, merged `main`, run `make deploy`. This pushes main, pulls the exact
+commit in Pond's existing checkout, backs up its configuration, builds, activates,
+and verifies the High Inference health endpoint and backup job. No local source
+files are transferred over SCP. The application image is fetched by Nix from its
+versioned GitHub release, verified by SHA-256. See AGENTS.md for the full workflow.

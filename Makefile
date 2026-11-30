@@ -83,3 +83,7 @@ status: ## Show status of all services
 	@sudo systemctl status scrob --no-pager -l || true
 	@echo ""
 	@sudo systemctl status caddy --no-pager -l || true
+
+.PHONY: deploy
+deploy: ## Push main, pull that revision on Pond, build, activate and verify
+	./scripts/deploy.sh
