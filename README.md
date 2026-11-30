@@ -207,8 +207,8 @@ updates count as page views with their query parameters. Search input waits
 `goatcounter-highinference@pancakes.email`. Initial credentials are stored privately
 on the operator's machine, outside this repository.
 
-The current application image is `highinference:20261130.0.2` (catalog and static
-asset revision; Rust binary remains 20261130.0.0). Its full image ID and archive
+The current application image is `highinference:20261130.0.2` (search analytics update; Rust
+binary and static assets both versioned 20261130.0.2). Its full image ID and archive
 location are pinned in `services/highinference.nix`. The original archive is kept
 for rollback. Import only new snapshots on this update to preserve existing data.
 
