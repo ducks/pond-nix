@@ -58,7 +58,6 @@ in {
       "--pull=never" "--cap-drop=ALL" "--security-opt=no-new-privileges"
       "--read-only" "--tmpfs=/tmp:rw,noexec,nosuid,size=16m"
       "--memory=384m" "--cpus=0.5" "--pids-limit=128"
-      "--log-opt=max-size=10m" "--log-opt=max-file=3"
     ];
   };
   systemd.services.docker-shadow-tower = {
