@@ -18,4 +18,12 @@ if systemctl is-active --quiet docker-highinference; then
   curl --retry 15 --retry-connrefused --retry-delay 1 --fail --silent http://127.0.0.1:3067/readyz
   sudo systemctl start highinference-backup.service
 fi
+if systemctl cat docker-shadow-tower.service >/dev/null 2>&1; then
+  systemctl is-active --quiet docker-shadow-tower
+  curl --retry 15 --retry-connrefused --retry-delay 1 --fail --silent \
+    --output /dev/null http://127.0.0.1:3068/state
+  test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+    --request POST http://127.0.0.1:3068/control/reset)" = 403
+  sudo systemctl start shadow-tower-backup.service
+fi
 printf '\nActivated Git revision %s; previous config: %s\n' "$revision" "$backup"

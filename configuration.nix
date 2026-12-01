@@ -16,6 +16,7 @@
     ./services/albo.nix
     ./services/caddy.nix
     ./services/highinference.nix
+    ./services/shadow-tower.nix
     ./services/backups.nix
   ];
 

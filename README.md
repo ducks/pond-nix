@@ -219,3 +219,32 @@ commit in Pond's existing checkout, backs up its configuration, builds, activate
 and verifies the High Inference health endpoint and backup job. No local source
 files are transferred over SCP. The application image is fetched by Nix from its
 versioned GitHub release, verified by SHA-256. See AGENTS.md for the full workflow.
+
+### Shadow Tower
+
+`services/shadow-tower.nix` serves `https://shadowtower.dev` through Caddy on
+loopback port 3068. Its GitHub release archive and image ID are pinned. The
+container runs as UID/GID 10002 with a read-only root filesystem and persistent
+SQLite/recordings under `/var/lib/shadow-tower`. It generates one shared
+Particle-1 flight hourly and replays the last completed flight between runs.
+Public controls are disabled; the initial launch has transcripts without speech.
+
+Before first activation, provision the root-owned mode-0600 file
+`/var/lib/shadow-tower-secrets/environment` containing `SHADOW_LLM_KEY=...`.
+Keep that key out of Git, image archives, Nix expressions and command output.
+Point only the `shadowtower.dev` apex A record at Pond. Deploy through
+`make deploy` after merging the reviewed service configuration into main.
+
+`shadow-tower-backup.service` makes a consistent SQLite copy, checks its integrity
+and copies the recording/checkpoint/audio artifacts to a timestamped directory
+under `/var/backup/shadow-tower`. It runs at 03:10 daily and during activation.
+Those snapshots are included in the existing restic path list; offsite delivery
+still depends on the host credentials. Do not copy a live SQLite database file
+as a substitute for this backup job.
+
+Check `systemctl status docker-shadow-tower shadow-tower-backup.timer` and
+`curl -fsS http://127.0.0.1:3068/state`. A successful first flight creates
+`broadcast-session.json`; restarting should replay it without creating another
+flight before the next slot. Preserve `broadcast-bootstrap.json` as well: it
+prevents an interrupted first attempt from repeating immediately on restart.
+The application deployment guide documents packaging, smoke checks and rollback.
