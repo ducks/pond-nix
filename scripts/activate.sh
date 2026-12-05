@@ -26,4 +26,12 @@ if systemctl cat docker-shadow-tower.service >/dev/null 2>&1; then
     --request POST http://127.0.0.1:3068/control/reset)" = 403
   sudo systemctl start shadow-tower-backup.service
 fi
+if systemctl cat docker-doi.service >/dev/null 2>&1; then
+  systemctl is-active --quiet docker-doi
+  curl --retry 15 --retry-connrefused --retry-delay 1 --fail --silent \
+    --output /dev/null http://127.0.0.1:3069/healthz
+  test "$(curl --silent --output /dev/null --write-out '%{http_code}' \
+    http://127.0.0.1:3069/inbox)" = 401
+  sudo systemctl start doi-backup.service
+fi
 printf '\nActivated Git revision %s; previous config: %s\n' "$revision" "$backup"

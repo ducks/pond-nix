@@ -248,3 +248,49 @@ Check `systemctl status docker-shadow-tower shadow-tower-backup.timer` and
 flight before the next slot. Preserve `broadcast-bootstrap.json` as well: it
 prevents an interrupted first attempt from repeating immediately on restart.
 The application deployment guide documents packaging, smoke checks and rollback.
+
+### Discord Operational Inbox (DOI)
+
+`services/doi.nix` serves `https://doi.gnarlyvoid.com` via Caddy, forwarding to
+loopback port 3069. The pinned `discord-operational-inbox:0.1.0` image runs as
+UID/GID 10003 with a read-only root, 512 MiB memory limit and half a CPU. Its state
+lives under `/var/lib/doi`. The sole DNS addition is `doi.gnarlyvoid.com` A →
+`199.68.196.244`; the main domain and other records are unchanged.
+
+One-time bootstrap (never repeat on upgrades): import an online SQLite backup of
+the synthetic test workspace as `/var/lib/doi/inbox.sqlite`, owned by 10003:10003,
+mode 0600, and clear its sessions. Provision mode-0600 configuration and token files
+under `/var/lib/doi-secrets` (directory mode 0700, owner 10003:10003):
+
+- `config.toml`: bind `0.0.0.0:3000`, origin `https://doi.gnarlyvoid.com`, secure
+  cookies enabled, database `sqlite:///app/data/inbox.sqlite`, explicit test-only
+  Discord server/channel allowlists, and provider/model settings.
+- `discord-token` and `openrouter-key`: owner 10003:10003; referenced in the config
+  as `/run/doi-secrets/discord-token` and `/run/doi-secrets/openrouter-key`.
+- `environment`: root-owned, containing a separately generated `INBOX_MASTER_KEY`;
+  retain a private recovery copy. No secret values belong in Git or the Nix store.
+
+Existing user access tokens survive the import. Give each visitor a separate user
+and explicit channel grants; do not share the administrator token. The app's current
+non-admin users can correct work in granted channels (they are not read-only).
+Use the demo with fictional information; the workspace banner explains external
+processing by Particle-1 through OpenRouter. Stop the previous local bot instance
+before enabling the hosted one.
+
+`doi-backup.service` makes a consistent SQLite snapshot with an integrity check;
+the timer runs at 03:20 daily and retains completed local snapshots for 14 days.
+The snapshot directory is included in restic, but offsite delivery requires the
+host's separately provisioned restic credentials. At initial DOI deployment those
+credentials were missing: local backups and a one-time private off-host copy must
+not be described as scheduled offsite protection.
+
+Deploy through `make deploy` from clean, merged main. Check `docker-doi`, `/healthz`,
+unauthenticated `/inbox` rejection, real login over HTTPS, ingestion timestamps and
+`doi-backup.service`. Restore a snapshot into a scratch database with networking
+and both integrations disabled, verify rows and `PRAGMA integrity_check`, then
+remove only that scratch directory.
+
+Rollback: stop `docker-doi`, preserve current state, restore the matching pre-upgrade
+SQLite snapshot and prior image/config revision, then rebuild from the corresponding
+committed Pond revision. The initial activation also records a full `/etc/nixos`
+backup. Do not run an older image against a newer schema without compatibility checks.
