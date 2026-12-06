@@ -27,6 +27,7 @@ backup: ## Backup current /etc/nixos configuration
 copy: ## Copy configuration files to /etc/nixos
 	@echo "Copying configuration files..."
 	@sudo rsync -av --exclude='.git' --exclude='Makefile' --exclude='install.sh' --exclude='README.md' --exclude='scripts' ./ $(NIXOS_CONFIG)/
+	@sudo install -D -m 0644 scripts/bootstrap-ci.py $(NIXOS_CONFIG)/scripts/bootstrap-ci.py
 	@echo "Files copied to $(NIXOS_CONFIG)"
 
 test: ## Test the NixOS configuration
@@ -87,3 +88,14 @@ status: ## Show status of all services
 .PHONY: deploy
 deploy: ## Push main, pull that revision on Pond, build, activate and verify
 	./scripts/deploy.sh
+
+.PHONY: test-ci bootstrap-ci
+test-ci: ## Test CI provisioning without contacting Pond
+	python3 -m unittest discover -s tests -p 'test_ci_bootstrap.py' -v
+
+bootstrap-ci: ## Retry credential provisioning using the deployed Pond configuration
+	ssh -F ~/.ssh/config pond 'sudo systemctl start pond-ci-bootstrap.service && sudo systemctl restart woodpecker-server.service woodpecker-agent-docker.service'
+
+.PHONY: check-ci
+check-ci: ## Verify deployed CI services and local/public HTTP endpoints
+	ssh -F ~/.ssh/config pond /run/current-system/sw/bin/pond-check-ci

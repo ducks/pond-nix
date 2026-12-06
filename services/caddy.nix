@@ -1,6 +1,7 @@
 { config, lib, pkgs, ... }:
 
 let
+  ci = import ./ci-settings.nix;
   instances = import ./goatcounter-instances.nix;
   goatcounterVirtualHosts = lib.listToAttrs (lib.concatMap (instance:
     map (vhost: {
@@ -49,9 +50,9 @@ in
         '';
       };
 
-      "code.jakegoldsborough.com" = {
+      "${ci.giteaHost}" = {
         extraConfig = ''
-          reverse_proxy localhost:3001
+          reverse_proxy 127.0.0.1:${toString ci.giteaPort}
         '';
       };
 
@@ -62,9 +63,9 @@ in
         '';
       };
 
-      "ci.jakegoldsborough.com" = {
+      "${ci.ciHost}" = {
         extraConfig = ''
-          reverse_proxy localhost:8000
+          reverse_proxy 127.0.0.1:${toString ci.httpPort}
         '';
       };
 

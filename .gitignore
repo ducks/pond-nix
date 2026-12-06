@@ -3,3 +3,5 @@ result-*
 secrets/*.age
 secrets/*.key
 !secrets/*.pub
+
+__pycache__/

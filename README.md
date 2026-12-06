@@ -294,3 +294,77 @@ Rollback: stop `docker-doi`, preserve current state, restore the matching pre-up
 SQLite snapshot and prior image/config revision, then rebuild from the corresponding
 committed Pond revision. The initial activation also records a full `/etc/nixos`
 backup. Do not run an older image against a newer schema without compatibility checks.
+
+## Automatic Gitea / Woodpecker setup
+
+Public CI settings live in `services/ci-settings.nix`: Gitea at
+`https://code.jakegoldsborough.com`, Woodpecker at
+`https://ci.jakegoldsborough.com`, and existing Gitea administrator `ducks`.
+Gitea, Caddy, Woodpecker and OAuth bootstrap share these settings.
+
+The original setup had placeholder URLs and neither required environment file;
+Woodpecker failed before it could contact Gitea. This configuration fixes those
+URLs, grants the agent Docker access, and provisions credentials automatically.
+
+After review, merge to main and run the existing `make deploy` flow. Activation
+installs the tracked bootstrap script alongside the Nix modules, builds before
+switching, and starts `pond-ci-bootstrap.service` before the CI services.
+No OAuth client ID, secret or shared agent secret needs to be copied manually.
+The existing Gitea account must already exist; bootstrap does not create users.
+
+`scripts/bootstrap-ci.py` runs as root on Pond. It waits for loopback Gitea,
+uses Gitea's local CLI to generate a `write:user` maintenance token, and creates
+one confidential OAuth application with the `/authorize` callback. It saves
+credentials with mode 0600 outside the Nix store and repository:
+
+- `/var/lib/pond-ci-bootstrap/credentials.json`: canonical recovery record.
+- `/var/lib/pond-ci-bootstrap/bootstrap-token`: scoped maintenance token.
+- `/var/lib/woodpecker-server/env`: OAuth pair and shared agent secret.
+- `/var/lib/woodpecker-agent/env`: matching shared agent secret.
+
+Reruns reuse these credentials and repair missing environment files. Conflicting
+secrets, changed OAuth metadata, an incomplete existing OAuth pair, or an existing
+application without its local secret stop bootstrap. It does not update OAuth
+applications (Gitea would rotate their secrets). Restore the credential record
+rather than deleting it to force a rerun. A crash between remote application
+creation and saving its secret requires deliberate manual recovery. Adopting
+existing complete environment files preserves them; it does not verify that
+those credentials are still valid in Gitea.
+
+The maintenance token persists; it is not automatically revoked. Gitea's token
+deletion API requires separate account authentication. After successful setup,
+you can revoke `pond-ci-bootstrap` in Gitea's account settings. Normal reruns with
+the saved OAuth credentials do not use that token. Keep credential files private;
+do not paste them into logs or issues.
+
+For a retry after deployment, `make bootstrap-ci` runs the deployed bootstrap
+and restarts the server and agent only if provisioning succeeds. `make check-ci`
+checks deployed systemd services and loopback/public HTTP endpoints; activation
+also runs this check. For individual checks:
+
+```sh
+ssh -F ~/.ssh/config pond 'systemctl is-active gitea woodpecker-server woodpecker-agent-docker'
+curl --fail https://code.jakegoldsborough.com/api/v1/version
+curl --fail --output /dev/null https://ci.jakegoldsborough.com/
+```
+
+Sign in to Woodpecker using Gitea and enable the intended repositories. Repository
+authorization and a successful test pipeline are still required to verify CI end
+to end; bootstrap alone does not prove OAuth login or pipeline execution.
+
+Before each offsite backup, `woodpecker-backup.service` creates and integrity-checks
+a consistent SQLite snapshot in `/var/backup/woodpecker`. Restic includes that
+snapshot and the credential files, rather than copying the live SQLite database.
+Offsite credentials and a restore drill still need verification on Pond. For
+recovery, stop both CI services, restore the canonical credentials and database
+snapshot (retaining the server state directory ownership), then start the services;
+bootstrap reconstructs missing environment files. Gitea's database must be
+restored consistently with its OAuth application and tokens.
+
+Run `make test-ci` locally for deterministic provisioning tests without accessing
+Pond or creating credentials. The bootstrap uses Python's standard library only.
+
+Protocol references:
+https://woodpecker-ci.org/docs/administration/configuration/forges/gitea
+https://woodpecker-ci.org/docs/administration/configuration/server
+https://docs.gitea.com/administration/command-line/
