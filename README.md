@@ -371,7 +371,7 @@ https://docs.gitea.com/administration/command-line/
 
 ### Scrobservations deployment (2026-12-08)
 
-Scrob is pinned to `v20261208.0.0` and Scrob UI to `v20261208.0.1`. Their release workflows build
+Scrob is pinned to `v20261208.0.0` and Scrob UI to `v20261208.0.2`. Their release workflows build
 from the tagged Git revisions. Scrob listens on loopback port 3002; Caddy serves
 `scrob.jakegoldsborough.com` and the SPA at `ui.scrob.jakegoldsborough.com`.
 The SPA fallback supports the signed-in `/scrobservations/` page and public
@@ -393,3 +393,15 @@ SQLx may reject newer migration records in an older binary; verify compatibility
 before an application downgrade. For a full database rollback, stop Scrob, take a
 fresh dump, and restore the matching pre-upgrade dump, accepting that post-backup
 writes would be lost. Never restore a snapshot automatically during deployment.
+
+### Scrob social-preview routing
+
+The Scrob UI metadata change emits separate root, Scrobservations landing,
+shared-snapshot, and generic-profile HTML shells. Caddy selects those shells
+before JavaScript runs, while continuing to serve normal static assets.
+Shared URL responses carry no-store, noindex, and no-referrer headers. Metadata
+is generic branding; it never fetches listening history or embeds share tokens.
+
+UI release `20261208.0.2` includes these metadata shells and is pinned alongside
+the routing change. Keep the shells and route configuration in sync on upgrades.
+The hero panel and shared-page home link also use the existing theme tokens.

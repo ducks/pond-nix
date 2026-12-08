@@ -78,9 +78,24 @@ in
       "ui.scrob.jakegoldsborough.com" = {
         extraConfig = ''
           root * /var/www/scrob-ui
-          file_server
-          try_files {path} /index.html
           encode gzip
+          # Metadata is in the initial HTML, including for non-JS preview bots.
+          @scrobservationsLanding path /scrobservations /scrobservations/
+          handle @scrobservationsLanding {
+            rewrite * /scrobservations/index.html
+            file_server
+          }
+          handle /scrobservations/* {
+            header X-Robots-Tag "noindex, nofollow, noarchive"
+            header Referrer-Policy "no-referrer"
+            header Cache-Control "no-store"
+            try_files {path} /scrobservations/shared.html
+            file_server
+          }
+          handle {
+            try_files {path} /profile.html
+            file_server
+          }
         '';
       };
 
