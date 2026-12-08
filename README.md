@@ -371,10 +371,11 @@ https://docs.gitea.com/administration/command-line/
 
 ### Scrobservations deployment (2026-12-08)
 
-Scrob and Scrob UI are pinned to `v20261208.0.0`. Their release workflows build
+Scrob is pinned to `v20261208.0.0` and Scrob UI to `v20261208.0.1`. Their release workflows build
 from the tagged Git revisions. Scrob listens on loopback port 3002; Caddy serves
 `scrob.jakegoldsborough.com` and the SPA at `ui.scrob.jakegoldsborough.com`.
-The SPA fallback supports public `/rewind/<token>` snapshot links.
+The SPA fallback supports the signed-in `/scrobservations/` page and public
+`/scrobservations/<token>` snapshot links. The old `/rewind/` UI route is removed.
 
 Startup applies additive SQLx migrations 003 (player) and 004 (shared snapshots).
 Sharing defaults off; public reads retrieve stored snapshots only. Refresh is an
