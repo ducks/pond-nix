@@ -371,7 +371,7 @@ https://docs.gitea.com/administration/command-line/
 
 ### Scrobservations deployment (2026-12-08)
 
-Scrob is pinned to `v20261208.0.0` and Scrob UI to `v20261208.0.1`. Their release workflows build
+Scrob is pinned to `v20261208.0.0` and Scrob UI to `v20261208.0.2`. Their release workflows build
 from the tagged Git revisions. Scrob listens on loopback port 3002; Caddy serves
 `scrob.jakegoldsborough.com` and the SPA at `ui.scrob.jakegoldsborough.com`.
 The SPA fallback supports the signed-in `/scrobservations/` page and public
@@ -402,7 +402,6 @@ before JavaScript runs, while continuing to serve normal static assets.
 Shared URL responses carry no-store, noindex, and no-referrer headers. Metadata
 is generic branding; it never fetches listening history or embeds share tokens.
 
-This routing change must ship alongside a UI release containing the metadata
-shells (`scrob-ui` feature branch `feature/social-metadata`). Before merging and
-deploying, release that UI change and update `services/scrob-ui.nix` to the new
-version and hash. The currently pinned 20261208.0.1 artifact predates these files.
+UI release `20261208.0.2` includes these metadata shells and is pinned alongside
+the routing change. Keep the shells and route configuration in sync on upgrades.
+The hero panel and shared-page home link also use the existing theme tokens.
