@@ -4,11 +4,11 @@ let
   # Fetch pre-built scrob-ui from GitHub releases
   scrob-ui = pkgs.stdenv.mkDerivation rec {
     pname = "scrob-ui";
-    version = "20261208.0.0";
+    version = "20261208.0.1";
 
     src = pkgs.fetchzip {
       url = "https://github.com/ducks/scrob-ui/releases/download/v${version}/scrob-ui.tar.gz";
-      hash = "sha256-w6rgufuz/F/RB6aJ0vDB6bFEt5feF8lj918IK8tiqTo=";
+      hash = "sha256-erFQrSSZxgyngPcHW4Guy2abz6jgsEmCJ+lSCefxY5I=";
       stripRoot = false;
     };
 
