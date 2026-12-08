@@ -393,3 +393,16 @@ SQLx may reject newer migration records in an older binary; verify compatibility
 before an application downgrade. For a full database rollback, stop Scrob, take a
 fresh dump, and restore the matching pre-upgrade dump, accepting that post-backup
 writes would be lost. Never restore a snapshot automatically during deployment.
+
+### Scrob social-preview routing
+
+The Scrob UI metadata change emits separate root, Scrobservations landing,
+shared-snapshot, and generic-profile HTML shells. Caddy selects those shells
+before JavaScript runs, while continuing to serve normal static assets.
+Shared URL responses carry no-store, noindex, and no-referrer headers. Metadata
+is generic branding; it never fetches listening history or embeds share tokens.
+
+This routing change must ship alongside a UI release containing the metadata
+shells (`scrob-ui` feature branch `feature/social-metadata`). Before merging and
+deploying, release that UI change and update `services/scrob-ui.nix` to the new
+version and hash. The currently pinned 20261208.0.1 artifact predates these files.
