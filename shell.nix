@@ -6,6 +6,8 @@ pkgs.mkShell {
   buildInputs = with pkgs; [
     # Basics
     git
+    python3
+    gnumake
 
     # Deployment
     rsync

@@ -4,11 +4,11 @@ let
   # Use pre-built binary from GitHub releases
   scrob = pkgs.stdenv.mkDerivation rec {
     pname = "scrob";
-    version = "20260114.0.0";
+    version = "20261208.0.0";
 
     src = pkgs.fetchurl {
       url = "https://github.com/ducks/scrob/releases/download/v${version}/scrob-linux-x86_64";
-      hash = "sha256-I7+tZS/WQTf4ymqcI0w2fWcfpHDAagKvRjLFwwYgAWY=";
+      hash = "sha256-AMjF528jcyrxH6hqTB4zW8g/zylvkDVqz7F6cE1vFAM=";
     };
 
     nativeBuildInputs = [ pkgs.autoPatchelfHook ];
@@ -61,7 +61,7 @@ in {
 
     environment = {
       DATABASE_URL = "postgres://scrob:scrob@localhost:5432/scrob";
-      HOST = "0.0.0.0";
+      HOST = "127.0.0.1";
       PORT = "3002";
       RUST_LOG = "scrob=info";
     };

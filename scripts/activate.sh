@@ -12,6 +12,7 @@ sudo cp -a /etc/nixos "$backup"
 while IFS= read -r file; do
   sudo install -D -m 0644 "$file" "/etc/nixos/$file"
 done < <(git ls-files '*.nix')
+sudo install -D -m 0644 scripts/bootstrap-ci.py /etc/nixos/scripts/bootstrap-ci.py
 sudo nixos-rebuild build
 sudo nixos-rebuild switch
 if systemctl is-active --quiet docker-highinference; then
@@ -34,4 +35,6 @@ if systemctl cat docker-doi.service >/dev/null 2>&1; then
     http://127.0.0.1:3069/inbox)" = 401
   sudo systemctl start doi-backup.service
 fi
+/run/current-system/sw/bin/pond-check-ci
+sudo systemctl start woodpecker-backup.service
 printf '\nActivated Git revision %s; previous config: %s\n' "$revision" "$backup"

@@ -1,16 +1,20 @@
 { config, pkgs, ... }:
 
+let ci = import ./ci-settings.nix; in
 {
   services.gitea = {
     enable = true;
 
     settings = {
       server = {
-        DOMAIN = "git.example.com";
-        ROOT_URL = "https://git.example.com";
-        HTTP_PORT = 3001;
+        DOMAIN = ci.giteaHost;
+        ROOT_URL = "https://${ci.giteaHost}/";
+        HTTP_PORT = ci.giteaPort;
         HTTP_ADDR = "127.0.0.1";
       };
+
+      # Allow only the CI destination in addition to ordinary external webhooks.
+      webhook.ALLOWED_HOST_LIST = "external,${ci.ciHost}";
 
       service = {
         DISABLE_REGISTRATION = true;
