@@ -80,3 +80,20 @@ that exact revision into `/home/ducks/pond-nix`, then runs the checked-in
 configuration from the server checkout, builds, switches and checks High Inference.
 The host-specific hardware configuration is retained. A dirty checkout or revision
 mismatch stops deployment. Review live drift before invoking the command.
+
+### Manual equivalent and application releases
+
+`make copy` copies this checkout into `/etc/nixos`; `make switch` activates it.
+Run them on Pond from `/home/ducks/pond-nix`, after pulling the exact committed
+revision, comparing tracked Nix files with `/etc/nixos`, and running `make backup`.
+Run `sudo nixos-rebuild build` between copy and switch. Preserve the untracked
+host-specific hardware configuration. `make deploy` automates this sequence and
+adds service checks; prefer it for repeatability. A comparison is a read-only
+sanity check, not evidence that live drift exists.
+
+For application updates, merge feature branches locally with `--no-ff` and push
+main; feature-branch pushes are unnecessary. Use the application's `make release`
+flow to publish versioned artifacts, then pin their version and hash here. If a
+version bump/tag already completed, resume the remaining release steps without
+recreating or moving a published tag. Keep unrelated, not-yet-deployed main
+changes visible in the deployment summary.

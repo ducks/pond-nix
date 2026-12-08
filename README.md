@@ -368,3 +368,27 @@ Protocol references:
 https://woodpecker-ci.org/docs/administration/configuration/forges/gitea
 https://woodpecker-ci.org/docs/administration/configuration/server
 https://docs.gitea.com/administration/command-line/
+
+### Scrobservations deployment (2026-12-08)
+
+Scrob and Scrob UI are pinned to `v20261208.0.0`. Their release workflows build
+from the tagged Git revisions. Scrob listens on loopback port 3002; Caddy serves
+`scrob.jakegoldsborough.com` and the SPA at `ui.scrob.jakegoldsborough.com`.
+The SPA fallback supports public `/rewind/<token>` snapshot links.
+
+Startup applies additive SQLx migrations 003 (player) and 004 (shared snapshots).
+Sharing defaults off; public reads retrieve stored snapshots only. Refresh is an
+explicit owner action. Do not override API `Cache-Control: no-store` headers.
+
+Before activation a custom-format database dump was saved at
+`/var/backup/postgresql/scrob-before-scrobservations.dump` and restored successfully
+into a temporary database (then removed). Nightly PostgreSQL backups include
+Scrob. Offsite credentials were absent at inspection; scheduled restic delivery
+must not be described as working.
+
+Rollback: revert the two service pins to their previous committed versions and
+rebuild/switch. Preserve the upgraded database: these migrations only add schema.
+SQLx may reject newer migration records in an older binary; verify compatibility
+before an application downgrade. For a full database rollback, stop Scrob, take a
+fresh dump, and restore the matching pre-upgrade dump, accepting that post-backup
+writes would be lost. Never restore a snapshot automatically during deployment.
