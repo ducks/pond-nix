@@ -80,6 +80,11 @@ in
           root * /var/www/scrob-ui
           encode gzip
           # Metadata is in the initial HTML, including for non-JS preview bots.
+          @scrobHome path /
+          handle @scrobHome {
+            rewrite * /index.html
+            file_server
+          }
           @scrobservationsLanding path /scrobservations /scrobservations/
           handle @scrobservationsLanding {
             rewrite * /scrobservations/index.html
