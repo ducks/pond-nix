@@ -18,6 +18,7 @@
     ./services/highinference.nix
     ./services/doi.nix
     ./services/shadow-tower.nix
+    ./services/roi.nix
     ./services/backups.nix
   ];
 
