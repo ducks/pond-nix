@@ -10,6 +10,39 @@ NixOS configuration for personal VPS infrastructure.
 - **Scrob** - Music scrobbling server
 - **Caddy** - Web server / reverse proxy
 
+### ROI (return-on-inference.dev)
+
+Developer activity research platform. Single Rust binary and SQLite;
+templates, CSS and HTMX are compiled in. Port 3011, state in
+`/var/lib/roi`, defined in `services/roi.nix`.
+
+Unlike the other services, ROI needs a GitHub API token. GitHub allows
+60 unauthenticated requests an hour, which is not enough to collect a
+single account. One-time bootstrap after the first activation:
+
+```sh
+printf 'ROI_GITHUB_TOKEN=%s\n' "$TOKEN" \
+  | sudo install -o roi -g roi -m 0400 /dev/stdin /var/lib/roi/secrets.env
+sudo systemctl restart roi
+```
+
+The token must be fine-grained with public read access only. ROI
+deliberately excludes private repository data, so private scope would be
+wrong as well as unnecessary. Without the file the site still serves and
+reports collection as unavailable.
+
+Operational commands, with the binary on PATH:
+
+```sh
+roi jobs list                 # queue depth and job states
+roi research summary          # dataset size and publication threshold
+roi jobs exclude <login>      # honour a removal request
+```
+
+Collection is quota-bound rather than hardware-bound: roughly 634 GitHub
+requests for a 157-repository account across three periods, against a
+5,000/hour budget.
+
 ## Structure
 
 - `configuration.nix` - Main system configuration

@@ -25,6 +25,7 @@ let
     dumpDir
     "/var/lib/gitea"            # repositories, LFS, attachments (db via dump)
     "/var/lib/albo"             # SQLite + avatars
+    "/var/lib/roi"              # SQLite: events, reports, research dataset
     "/var/lib/curbside/uploads" # photos
     "/var/lib/beanledger"       # app home; db via dump
     "/var/lib/cfgs-dev/data"

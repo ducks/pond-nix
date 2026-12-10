@@ -56,6 +56,21 @@ in
         '';
       };
 
+      # ROI: Return on Inference (see services/roi.nix). Caddy sets
+      # X-Forwarded-For, which ROI uses to identify a client for rate
+      # limiting; without it every visitor shares one bucket.
+      "return-on-inference.dev" = {
+        extraConfig = ''
+          reverse_proxy localhost:3011
+        '';
+      };
+
+      "www.return-on-inference.dev" = {
+        extraConfig = ''
+          redir https://return-on-inference.dev{uri} permanent
+        '';
+      };
+
       # albo curated directory (see services/albo.nix)
       "albo.jakegoldsborough.com" = {
         extraConfig = ''
