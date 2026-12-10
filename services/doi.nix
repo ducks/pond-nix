@@ -1,10 +1,10 @@
 # Authorized synthetic Discord workspace; runtime credentials/configuration stay outside Nix.
 { pkgs, ... }:
 let
-  image = "discord-operational-inbox:0.1.0";
+  image = "discord-operational-inbox:0.1.1";
   archive = pkgs.fetchurl {
-    url = "https://github.com/ducks/discord-operational-inbox/releases/download/v0.1.0/discord-operational-inbox-0.1.0.tar.gz";
-    hash = "sha256-W4Rrd0fY7UZZ6O7O4oYXqRD1HtXCASbPSOhuUd9u+x8=";
+    url = "https://github.com/ducks/discord-operational-inbox/releases/download/v0.1.1/discord-operational-inbox-0.1.1.tar.gz";
+    hash = "sha256-hEB+ulRMsXYa89MW5uO6D65yWVwgE85RHKDfof4/TZw=";
   };
 in {
   users.groups.doi.gid = 10003;
@@ -27,7 +27,7 @@ in {
     script = ''
       ${pkgs.docker_29}/bin/docker load -i ${archive}
       # Pond uses the classic image store: verify the config digest from the checked archive.
-      test "$(${pkgs.docker_29}/bin/docker image inspect ${image} --format '{{.Id}}')" = sha256:762339b176806867d2276c314a3e8b97cd3f58cef85060c1e2bc2e998959fd70
+      test "$(${pkgs.docker_29}/bin/docker image inspect ${image} --format '{{.Id}}')" = sha256:99f34df26d338d26576cdb0e8b0f892b111dc419d54771f96e39d1b92601a2a8
     '';
   };
   virtualisation.oci-containers.containers.doi = {

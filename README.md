@@ -252,7 +252,7 @@ The application deployment guide documents packaging, smoke checks and rollback.
 ### Discord Operational Inbox (DOI)
 
 `services/doi.nix` serves `https://doi.gnarlyvoid.com` via Caddy, forwarding to
-loopback port 3069. The pinned `discord-operational-inbox:0.1.0` image runs as
+loopback port 3069. The pinned `discord-operational-inbox:0.1.1` image runs as
 UID/GID 10003 with a read-only root, 512 MiB memory limit and half a CPU. Its state
 lives under `/var/lib/doi`. The sole DNS addition is `doi.gnarlyvoid.com` A →
 `199.68.196.244`; the main domain and other records are unchanged.
@@ -405,3 +405,21 @@ is generic branding; it never fetches listening history or embeds share tokens.
 UI release `20261208.0.2` includes these metadata shells and is pinned alongside
 the routing change. Keep the shells and route configuration in sync on upgrades.
 The hero panel and shared-page home link also use the existing theme tokens.
+
+### DOI daily digest preview (0.1.1)
+
+Release 0.1.1 is built from application commit
+`2791e60fa1a56721b8e30b279d5c46a6ff28c392`. Authenticated users can review eligible
+work at https://doi.gnarlyvoid.com/digest. The existing private config omits
+`[digest]`, so delivery remains disabled and there are no SMTP recipients.
+Do not enable SMTP or opt anyone in as part of this preview rollout.
+
+The release's `IMAGE_ID` is an OCI index digest. Pond uses the classic Docker
+store, so `doi-image` verifies the amd64 image configuration digest extracted
+from the checksum-verified archive; those two IDs are intentionally different.
+
+Migration 0005 adds digest tables. A consistent pre-upgrade backup was taken at
+`/var/backup/doi/20261210T024021-C7Id18wS/inbox.sqlite` and restored into an isolated
+temporary database with a successful integrity check (115 items). For rollback,
+stop DOI, preserve newer state, and restore a compatible backup along with image
+0.1.0 and its prior configuration. Do not automatically discard newer writes.
