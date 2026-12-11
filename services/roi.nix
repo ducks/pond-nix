@@ -48,12 +48,12 @@ let
 
   roi = pkgs.stdenv.mkDerivation {
     pname = "roi";
-    version = "20261210.0.3";
+    version = "20261210.0.4";
 
     src = pkgs.fetchzip {
-      url = "https://github.com/ducks/roi/releases/download/v20261210.0.3/roi.tar.gz";
+      url = "https://github.com/ducks/roi/releases/download/v20261210.0.4/roi.tar.gz";
       # Bumped automatically by scripts/update-service.sh.
-      hash = "sha256-VcFv/Hf013gjsjD8Z4V73dov7KJYkBAvMyh5JkhqvWI=";
+      hash = "sha256-riw0AVZZBQ4JVSAGcjjSRGUPQhoBo//lgoILob5xIMc=";
       stripRoot = false;
     };
 
