@@ -53,7 +53,7 @@ let
     src = pkgs.fetchzip {
       url = "https://github.com/ducks/roi/releases/download/v20261213.0.0/roi.tar.gz";
       # Bumped automatically by scripts/update-service.sh.
-      hash = "sha256-6/38NfjHLxLwAiFg82qVlNYuFaq9yKGB+LovRPNy+k4=";
+      hash = "sha256-C83qy8Ea4RiuceczcX2WD1CBwHHAUNqKLPyEaB06k0c=";
       stripRoot = false;
     };
 
