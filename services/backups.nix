@@ -38,6 +38,7 @@ let
     "/var/lib/goatcounter-art"
     "/var/lib/goatcounter-highinference"
     "/var/lib/goatcounter-horseai"
+    "/var/lib/goatcounter-hotbrown"
     "/var/lib/caddy"            # TLS certificates, so a rebuild does not re-issue
   ];
 in
@@ -56,6 +57,15 @@ in
   # ---- layer 2: off-box, encrypted, pruned -------------------------------------
   services.restic.backups.offsite = {
     paths = statePaths;
+    # Capture committed WAL transactions and omit the live files.
+    exclude = [ "/var/lib/goatcounter-hotbrown/goatcounter.db*" ];
+    backupPrepareCommand = ''
+      dir=/var/lib/goatcounter-hotbrown
+      if [ -s "$dir/goatcounter.db" ]; then
+        umask 077
+        ${pkgs.sqlite}/bin/sqlite3 -readonly "$dir/goatcounter.db" ".backup '$dir/snapshot.sqlite'"
+      fi
+    '';
     # Missing paths (a service not yet deployed) must not fail the whole run.
     extraBackupArgs = [ "--exclude-caches" "--one-file-system" ];
     environmentFile = "/var/lib/restic/offsite.env";

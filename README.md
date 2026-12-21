@@ -456,3 +456,25 @@ Migration 0005 adds digest tables. A consistent pre-upgrade backup was taken at
 temporary database with a successful integrity check (115 items). For rollback,
 stop DOI, preserve newer state, and restore a compatible backup along with image
 0.1.0 and its prior configuration. Do not automatically discard newer writes.
+
+### Hot Brown analytics
+
+https://stats.hotbrown.coffee serves the private dashboard for hotbrown.coffee.
+Caddy proxies to loopback port 8090. After initial activation, run once on Pond
+and enter a unique password at the prompt.
+
+```sh
+sudo -u goatcounter goatcounter db create site \
+  -db sqlite+/var/lib/goatcounter-hotbrown/goatcounter.db \
+  -vhost stats.hotbrown.coffee -user.email goatcounter-hotbrown@pancakes.email
+sudo systemctl restart goatcounter-hotbrown
+```
+
+The offsite job prepares a consistent snapshot.sqlite in the state directory
+and excludes the live SQLite files. Offsite credentials were absent at setup.
+Verify a successful restic run and restore before relying on offsite recovery.
+To recover, stop goatcounter-hotbrown, preserve the database and its sidecars
+elsewhere, restore the checked snapshot as goatcounter.db owned by goatcounter,
+then start the service. To roll back deployment, remove the public tracking
+script, revert the Pond merge and redeploy, then remove only the stats A record.
+Keep the database for recovery.

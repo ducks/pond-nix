@@ -77,4 +77,12 @@
     vhosts = [ "stats.highinference.dev" ];
     dnsRecords = [ { domain = "highinference.dev"; host = "stats"; } ];
   }
+  {
+    name = "hotbrown";
+    port = 8090;
+    workDir = "/var/lib/goatcounter-hotbrown";
+    dbPath = "/var/lib/goatcounter-hotbrown/goatcounter.db";
+    vhosts = [ "stats.hotbrown.coffee" ];
+    dnsRecords = [ { domain = "hotbrown.coffee"; host = "stats"; } ];
+  }
 ]
