@@ -60,6 +60,7 @@ in
     # Capture committed WAL transactions and omit the live files.
     exclude = [ "/var/lib/goatcounter-hotbrown/goatcounter.db*" ];
     backupPrepareCommand = ''
+      ${pkgs.systemd}/bin/systemctl start woodpecker-backup.service || exit 1
       dir=/var/lib/goatcounter-hotbrown
       if [ -s "$dir/goatcounter.db" ]; then
         umask 077
