@@ -106,7 +106,6 @@ in
   services.restic.backups.offsite = {
     paths = [ "/var/backup/woodpecker" "/var/lib/pond-ci-bootstrap"
       "/var/lib/woodpecker-server/env" "/var/lib/woodpecker-agent/env" ];
-    backupPrepareCommand = "${pkgs.systemd}/bin/systemctl start woodpecker-backup.service";
   };
 
   # Docker for Woodpecker agent. Pin to docker_29: the default (docker_28)
