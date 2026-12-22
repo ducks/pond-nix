@@ -39,6 +39,7 @@ let
     "/var/lib/goatcounter-highinference"
     "/var/lib/goatcounter-horseai"
     "/var/lib/goatcounter-hotbrown"
+    "/var/lib/goatcounter-gpd"
     "/var/lib/caddy"            # TLS certificates, so a rebuild does not re-issue
   ];
 in
@@ -58,9 +59,21 @@ in
   services.restic.backups.offsite = {
     paths = statePaths;
     # Capture committed WAL transactions and omit the live files.
-    exclude = [ "/var/lib/goatcounter-hotbrown/goatcounter.db*" ];
+    exclude = [
+      "/var/lib/goatcounter-hotbrown/goatcounter.db*"
+      "/var/lib/goatcounter-gpd/goatcounter.db*"
+      "/var/lib/goatcounter-gpd/snapshot.tmp*"
+    ];
     backupPrepareCommand = ''
       ${pkgs.systemd}/bin/systemctl start woodpecker-backup.service || exit 1
+      dir=/var/lib/goatcounter-gpd
+      if [ -s "$dir/goatcounter.db" ]; then
+        umask 077
+        tmp="$dir/snapshot.tmp"
+        ${pkgs.sqlite}/bin/sqlite3 -readonly "$dir/goatcounter.db" ".timeout 10000" ".backup '$tmp'" || exit 1
+        test "$(${pkgs.sqlite}/bin/sqlite3 -readonly "$tmp" 'PRAGMA integrity_check')" = ok || exit 1
+        ${pkgs.coreutils}/bin/mv -f "$tmp" "$dir/snapshot.sqlite" || exit 1
+      fi
       dir=/var/lib/goatcounter-hotbrown
       if [ -s "$dir/goatcounter.db" ]; then
         umask 077

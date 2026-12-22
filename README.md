@@ -478,3 +478,29 @@ elsewhere, restore the checked snapshot as goatcounter.db owned by goatcounter,
 then start the service. To roll back deployment, remove the public tracking
 script, revert the Pond merge and redeploy, then remove only the stats A record.
 Keep the database for recovery.
+
+### General Purpose Design analytics
+
+The gpd entry provides goatcounter-gpd on localhost port 8091. Only
+stats.generalpurpose.design points to Pond (A record 199.68.196.244).
+Leave the apex on GitHub Pages. After activation, create the private site
+once and store the prompted password in a password manager.
+
+```sh
+sudo -u goatcounter goatcounter db create site \
+  -db sqlite+/var/lib/goatcounter-gpd/goatcounter.db \
+  -vhost stats.generalpurpose.design -user.email goatcounter-gpd@pancakes.email
+sudo systemctl restart goatcounter-gpd
+curl -fsS https://stats.generalpurpose.design/count.js >/dev/null
+```
+
+Check that anonymous visitors cannot read statistics at https://stats.generalpurpose.design
+before enabling production tracking. Use /count.js and /count on that host.
+Verify a browser hit in the dashboard. Disable the site integration before
+rolling back the service revision. Keep the database for recovery.
+
+Restic preparation creates a checked snapshot.sqlite in /var/lib/goatcounter-gpd.
+Confirm the offsite credentials, job and restore before relying on this backup.
+For recovery stop goatcounter-gpd, preserve the current database and sidecars
+elsewhere, and install the restored snapshot as goatcounter.db with owner
+goatcounter and mode 0600. Restart and verify the dashboard.

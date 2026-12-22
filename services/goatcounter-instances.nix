@@ -85,4 +85,12 @@
     vhosts = [ "stats.hotbrown.coffee" ];
     dnsRecords = [ { domain = "hotbrown.coffee"; host = "stats"; } ];
   }
+  {
+    name = "gpd";
+    port = 8091;
+    workDir = "/var/lib/goatcounter-gpd";
+    dbPath = "/var/lib/goatcounter-gpd/goatcounter.db";
+    vhosts = [ "stats.generalpurpose.design" ];
+    dnsRecords = [ { domain = "generalpurpose.design"; host = "stats"; } ];
+  }
 ]
