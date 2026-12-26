@@ -587,3 +587,65 @@ archives and drafts, adjust storage and bind in a temporary config, run doctor
 and verify each archive key, then inspect a known issue on loopback. For a
 rollback stop writes, restore the matching pre-upgrade state and activate the
 previous reviewed configuration. Retain the failed state until verified.
+
+## Specimen
+
+services/specimen.nix builds the public Specimen demo for fontspecimen.design
+from a fixed GitHub commit, an unpacked SHA-256 hash and that commit's Cargo.lock.
+No release upload or private font download is required. To update the pin, change
+rev and run the following with the new full commit ID.
+
+```sh
+nix-prefetch-url --unpack "https://codeload.github.com/ducks/specimen/tar.gz/$rev"
+```
+
+Use the resulting hash for sha256. The first source build needs space for the
+Rust toolchain and build directory. Use Pond's NixOS 25.11 package set to test
+the package independently with the following command.
+
+```sh
+nix-build --no-out-link -E 'let pkgs = import <nixpkgs> {}; in builtins.head (import ./services/specimen.nix { inherit pkgs; }).environment.systemPackages'
+```
+
+### Activation
+
+Before going live, point the fontspecimen.design apex A record at Pond and
+check for conflicting AAAA records. Use the repository deployment workflow.
+Caddy terminates TLS and proxies to 127.0.0.1:3012 with access logging disabled.
+All visitors share the proxy IP's 90 render attempts per minute. The app runs
+as specimen with two render slots and a 512 MiB service memory limit.
+
+On first start the unit imports the three pinned DejaVu families into a staging
+directory and moves it to /var/lib/specimen/catalog only after validation.
+Restarts preserve the catalog. A missing database in an existing catalog
+causes startup to fail. Investigate and restore it before starting again.
+Keep private fonts and secrets out of Nix expressions and the Nix store.
+
+```sh
+systemctl is-active specimen.service specimen-backup.timer
+sudo -u specimen specimen --config /etc/specimen.toml validate
+curl -fsS http://127.0.0.1:3012/readyz
+curl -fsS https://fontspecimen.design/.well-known/specimen.json
+curl -fsS https://fontspecimen.design/docs -o /dev/null
+sudo systemctl start specimen-backup.service
+```
+
+Check a proof on /compare and confirm the discovery origin is HTTPS. The
+activation script checks local readiness and takes a snapshot. The public
+domain and TLS still require verification after DNS propagation.
+
+### Recovery
+
+At 03:10 server time the backup unit takes an online SQLite snapshot, checks
+integrity and copies each referenced font by its verified content hash. It
+retains about two weeks of local snapshots under /var/backup/specimen. The
+offsite Restic job includes completed snapshots. Its credentials were absent
+during preparation. Verify an actual offsite restore before relying on it.
+
+For recovery stop specimen and its backup timer, wait for active backups to
+finish and move the existing catalog aside. Copy one complete snapshot to
+/var/lib/specimen/catalog with owner specimen:specimen, directory mode 0700
+and file mode 0600. Run validate as above, then start the service and timer
+and verify a proof. Restoring can reactivate revoked keys, so review access
+before exposing the site again. For a code rollback revert the application
+pin and redeploy with a compatible catalog. Keep newer state until verified.

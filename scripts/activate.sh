@@ -41,6 +41,12 @@ if systemctl cat cutting-floor.service >/dev/null 2>&1; then
     --output /dev/null http://127.0.0.1:3070/health
   sudo systemctl start cutting-floor-backup.service
 fi
+if systemctl cat specimen.service >/dev/null 2>&1; then
+  systemctl is-active --quiet specimen.service
+  curl --retry 15 --retry-connrefused --retry-delay 1 --fail --silent \
+    --output /dev/null http://127.0.0.1:3012/readyz
+  sudo systemctl start specimen-backup.service
+fi
 /run/current-system/sw/bin/pond-check-ci
 sudo systemctl start woodpecker-backup.service
 printf '\nActivated Git revision %s; previous config: %s\n' "$revision" "$backup"
