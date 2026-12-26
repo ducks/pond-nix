@@ -30,8 +30,8 @@ let
     origin = "https://${domain}"
     listen = "${listen}"
     trusted_proxy = "127.0.0.1"
-    name = "DejaVu Fonts"
-    website = "https://dejavu-fonts.github.io/"
+    name = "Specimen Type Library"
+    website = "https://github.com/ducks/specimen"
     storage = "${directory}"
 
     [limits]
@@ -67,7 +67,7 @@ in
   environment.etc."specimen.toml".source = configFile;
 
   systemd.services.specimen = {
-    description = "Specimen public DejaVu demo and proof API";
+    description = "Specimen Type Library and proof API";
     wantedBy = [ "multi-user.target" ];
     after = [ "network.target" ];
     restartTriggers = [ configFile ];
