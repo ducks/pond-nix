@@ -5,11 +5,11 @@ let
   listen = "127.0.0.1:3012";
   state = "/var/lib/specimen";
   storage = "${state}/catalog";
-  rev = "45dddad4385c0c266f4875beb9ca6a2576b054d9";
+  rev = "913f8842801bf94586710d2b90ae7f72985cb235";
   src = builtins.fetchTarball {
     name = rev;
     url = "https://codeload.github.com/ducks/specimen/tar.gz/${rev}";
-    sha256 = "sha256-h04ZP3AhdgAZyDncFD4J5/CMTqsASDLE8j2DG7ClPgM=";
+    sha256 = "sha256-r1Z5W8+2JzI9cImigYBMOWJCNGH3uRF9BGeZjsbJqtY=";
   };
   specimen = pkgs.rustPlatform.buildRustPackage {
     pname = "specimen";

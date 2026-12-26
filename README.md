@@ -619,9 +619,9 @@ anonymous renders per IP, 120 per valid key, 240 total renders and 180 reads
 per IP. Preview attempts, including unsuccessful requests, are capped at
 150 per IP per minute. The app runs as specimen with two render slots and a 512 MiB service memory limit.
 
-On first start the unit imports the three pinned DejaVu families into a staging
+On first start the unit imports all 11 bundled families into a staging
 directory and moves it to /var/lib/specimen/catalog only after validation.
-Restarts preserve the catalog. A missing database in an existing catalog
+Upgrades preserve the existing catalog and do not import new demo families. A missing database in an existing catalog
 causes startup to fail. Investigate and restore it before starting again.
 Keep private fonts and secrets out of Nix expressions and the Nix store.
 
