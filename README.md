@@ -516,7 +516,9 @@ survive upgrades. The featured studio is used only when visible to the reader.
 
 #### Before deployment
 
-The current 0.1.0 archive is an unpublished local build. Keep the exact file and
+The 20261226 archive is an unpublished local build. Use DateVer UTC dates
+for archive names. Cargo maps the first build to 20261226.0.0, then maps
+20261226.1 to 20261226.1.0 for another build that day. Keep the exact file and
 its checksum in private release storage. Repackaging can change the digest.
 After authorization, provision just that archive from the app build machine.
 The Nix module requires the pinned SHA-256 and uses autoPatchelf for NixOS.
@@ -524,12 +526,12 @@ The Nix module requires the pinned SHA-256 and uses autoPatchelf for NixOS.
 ```sh
 set -eu
 cd ~/dev/the-cutting-floor/dist
-file=cutting-floor-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+file=cutting-floor-20261226-x86_64-unknown-linux-gnu.tar.gz
 sha256sum -c "$file.sha256"
-test "$(nix --extra-experimental-features nix-command hash file "$file")" = 'sha256-jb+gmoCng0ui1HeSatXFjRYhrmW4Ohpm90nFTekdJTE='
+test "$(nix --extra-experimental-features nix-command hash file "$file")" = 'sha256-6agTHplVWlp2Nb70JVlQps37fauG52Xn45wj7lQv8d8='
 ssh pond 'set -eu
   dir=$(mktemp -d)
-  file="$dir/cutting-floor-0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+  file="$dir/cutting-floor-20261226-x86_64-unknown-linux-gnu.tar.gz"
   cat > "$file"
   nix-store --add-fixed sha256 "$file"
   rm "$file"

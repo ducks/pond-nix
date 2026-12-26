@@ -15,10 +15,13 @@ let
     timeout_seconds = 30;
   };
   # Unpublished local build. Import the verified archive before building on Pond.
-  version = "0.1.0";
+  date = "20261226";
+  sequence = 0;
+  version = date + lib.optionalString (sequence > 0) ".${toString sequence}";
+  cargoVersion = "${date}.${toString sequence}.0";
   archive = pkgs.requireFile {
     name = "cutting-floor-${version}-x86_64-unknown-linux-gnu.tar.gz";
-    sha256 = "sha256-jb+gmoCng0ui1HeSatXFjRYhrmW4Ohpm90nFTekdJTE=";
+    sha256 = "sha256-6agTHplVWlp2Nb70JVlQps37fauG52Xn45wj7lQv8d8=";
     message = "Provision the pinned Cutting Floor archive as documented in README.md.";
   };
   app = pkgs.stdenv.mkDerivation {
@@ -32,7 +35,7 @@ let
     '';
     doInstallCheck = true;
     installCheckPhase = ''
-      "$out/bin/cutting-floor" --version
+      test "$("$out/bin/cutting-floor" --version)" = "cutting-floor ${cargoVersion}"
     '';
     meta.platforms = [ "x86_64-linux" ];
   };
