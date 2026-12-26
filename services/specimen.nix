@@ -5,11 +5,11 @@ let
   listen = "127.0.0.1:3012";
   state = "/var/lib/specimen";
   storage = "${state}/catalog";
-  rev = "7986343f55ef916f6a4d9a564941a15264d45320";
+  rev = "45dddad4385c0c266f4875beb9ca6a2576b054d9";
   src = builtins.fetchTarball {
     name = rev;
     url = "https://codeload.github.com/ducks/specimen/tar.gz/${rev}";
-    sha256 = "sha256-9h8Jn7q4GpE2qthdPjZhkEXK85QQFRuGAwi+VV/2Fg4=";
+    sha256 = "sha256-h04ZP3AhdgAZyDncFD4J5/CMTqsASDLE8j2DG7ClPgM=";
   };
   specimen = pkgs.rustPlatform.buildRustPackage {
     pname = "specimen";
@@ -29,6 +29,7 @@ let
   settings = directory: pkgs.writeText "specimen.toml" ''
     origin = "https://${domain}"
     listen = "${listen}"
+    trusted_proxy = "127.0.0.1"
     name = "DejaVu Fonts"
     website = "https://dejavu-fonts.github.io/"
     storage = "${directory}"
@@ -41,7 +42,10 @@ let
     height = 800
     pixels = 1000000
     features = ["kern", "liga"]
-    per_minute = 90
+    per_minute = 30
+    key_per_minute = 120
+    global_per_minute = 240
+    reads_per_minute = 180
     jobs = 2
     timeout_ms = 3000
     ttl_seconds = 90
@@ -109,7 +113,9 @@ in
       request_body {
         max_size 16384
       }
-      reverse_proxy ${listen}
+      reverse_proxy ${listen} {
+        header_up X-Specimen-Client-IP {http.request.remote.host}
+      }
     '';
   };
 

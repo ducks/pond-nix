@@ -612,8 +612,12 @@ nix-build --no-out-link -E 'let pkgs = import <nixpkgs> {}; in builtins.head (im
 Before going live, point the fontspecimen.design apex A record at Pond and
 check for conflicting AAAA records. Use the repository deployment workflow.
 Caddy terminates TLS and proxies to 127.0.0.1:3012 with access logging disabled.
-All visitors share the proxy IP's 90 render attempts per minute. The app runs
-as specimen with two render slots and a 512 MiB service memory limit.
+Caddy overwrites X-Specimen-Client-IP with the connecting peer's address.
+Specimen trusts only the local proxy. Keep the backend on loopback and
+revisit this setting before adding a CDN. Each minute the demo permits 30
+anonymous renders per IP, 120 per valid key, 240 total renders and 180 reads
+per IP. Preview attempts, including unsuccessful requests, are capped at
+150 per IP per minute. The app runs as specimen with two render slots and a 512 MiB service memory limit.
 
 On first start the unit imports the three pinned DejaVu families into a staging
 directory and moves it to /var/lib/specimen/catalog only after validation.
