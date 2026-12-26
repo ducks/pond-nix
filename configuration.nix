@@ -19,6 +19,7 @@
     ./services/doi.nix
     ./services/shadow-tower.nix
     ./services/roi.nix
+    ./services/cutting-floor.nix
     ./services/backups.nix
   ];
 
