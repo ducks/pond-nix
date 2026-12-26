@@ -504,3 +504,84 @@ Confirm the offsite credentials, job and restore before relying on this backup.
 For recovery stop goatcounter-gpd, preserve the current database and sidecars
 elsewhere, and install the restored snapshot as goatcounter.db with owner
 goatcounter and mode 0600. Restart and verify the dashboard.
+
+### The Cutting Floor
+
+services/cutting-floor.nix runs the native x86-64 forge on 127.0.0.1:3070 as
+cutting-floor. Caddy serves https://cutting-floor.theshowrunner.dev at the
+root of its own host. The apex is reserved for the static site on GitHub
+Pages. Server state lives under /var/lib/cutting-floor. Execution is disabled.
+The installation starts empty. Existing projects, including later user edits,
+survive upgrades. The featured studio is used only when visible to the reader.
+
+#### Before deployment
+
+The current 0.1.0 archive is an unpublished local build. Keep the exact file and
+its checksum in private release storage. Repackaging can change the digest.
+After authorization, provision just that archive from the app build machine.
+The Nix module requires the pinned SHA-256 and uses autoPatchelf for NixOS.
+
+```sh
+set -eu
+cd ~/dev/the-cutting-floor/dist
+file=cutting-floor-0.1.0-x86_64-unknown-linux-gnu.tar.gz
+sha256sum -c "$file.sha256"
+test "$(nix --extra-experimental-features nix-command hash file "$file")" = 'sha256-jb+gmoCng0ui1HeSatXFjRYhrmW4Ohpm90nFTekdJTE='
+ssh pond 'set -eu
+  dir=$(mktemp -d)
+  file="$dir/cutting-floor-0.1.0-x86_64-unknown-linux-gnu.tar.gz"
+  cat > "$file"
+  nix-store --add-fixed sha256 "$file"
+  rm "$file"
+  rmdir "$dir"' < "$file"
+```
+
+The installed generation retains the archive. For the first published release
+replace requireFile with a pinned fetchurl and remove the archive-specific
+unfree predicate and extra dependency.
+
+Point only the cutting-floor A record under theshowrunner.dev at Pond.
+Follow the reviewed main branch make deploy procedure above.
+Activation builds before switching and checks the loopback health endpoint
+and database snapshot. An ordinary deployment never creates a demo or user.
+
+#### Bootstrap on Pond
+
+Use an empty installation for the optional public Moist fixture. The demo
+command explicitly creates four projects and captures four productions. Omit
+that command on a clean non-fictional installation. Do not import a developer
+database. Choose a private administrator password at the prompt.
+
+```sh
+sudo systemctl stop cutting-floor
+floor() {
+  sudo -u cutting-floor /run/current-system/sw/bin/cutting-floor -c /etc/cutting-floor.toml "$@"
+}
+floor demo
+floor user editor --admin
+floor doctor
+sudo systemctl start cutting-floor
+sudo systemctl start cutting-floor-backup
+curl -fsS http://127.0.0.1:3070/health
+curl -fsS https://cutting-floor.theshowrunner.dev/health
+curl -fsS https://cutting-floor.theshowrunner.dev/api/v1/projects
+```
+
+#### Recovery
+
+The 03:05 timer atomically replaces /var/backup/cutting-floor/floor.sqlite
+after a SQLite online backup and integrity check. The restic path list includes
+that snapshot, repos, archives and drafts. The three offsite credential files
+were absent or empty at assessment. Offsite protection requires separate
+provisioning and a successful restore drill. A local snapshot alone cannot
+recover from disk loss. Live filesystem copies may differ in time from SQLite.
+
+For a coherent pre-upgrade copy stop the service and other writers. Use the
+floor function above to run floor backup /PRIVATE/NEW-DIRECTORY on a private
+volume writable by cutting-floor outside the state root. Preserve the generated
+TOML and matching archive separately. Restart after copying. To test recovery
+restore into a separate service-owned directory with floor.sqlite, repos,
+archives and drafts, adjust storage and bind in a temporary config, run doctor
+and verify each archive key, then inspect a known issue on loopback. For a
+rollback stop writes, restore the matching pre-upgrade state and activate the
+previous reviewed configuration. Retain the failed state until verified.

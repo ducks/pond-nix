@@ -35,6 +35,12 @@ if systemctl cat docker-doi.service >/dev/null 2>&1; then
     http://127.0.0.1:3069/inbox)" = 401
   sudo systemctl start doi-backup.service
 fi
+if systemctl cat cutting-floor.service >/dev/null 2>&1; then
+  systemctl is-active --quiet cutting-floor
+  curl --retry 15 --retry-connrefused --retry-delay 1 --fail --silent \
+    --output /dev/null http://127.0.0.1:3070/health
+  sudo systemctl start cutting-floor-backup.service
+fi
 /run/current-system/sw/bin/pond-check-ci
 sudo systemctl start woodpecker-backup.service
 printf '\nActivated Git revision %s; previous config: %s\n' "$revision" "$backup"
