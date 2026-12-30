@@ -653,3 +653,14 @@ and file mode 0600. Run validate as above, then start the service and timer
 and verify a proof. Restoring can reactivate revoked keys, so review access
 before exposing the site again. For a code rollback revert the application
 pin and redeploy with a compatible catalog. Keep newer state until verified.
+
+### Moist
+
+stats.getmoist.dev shares the GPD process and SQLite snapshot, with its own
+unlinked private site and administrator. Keep the /count browser allowlist in
+services/caddy.nix synchronized with the registry in ducks/getmoist.dev.
+Never use -link for this site. The site uses collect=18 (referrer and country)
+on GoatCounter 2.6.0. Run sudo systemctl start goatcounter-gpd-snapshot before
+maintenance and check snapshot.sqlite with SQLite integrity_check. The 02:50
+local job is independent of Restic credentials. Restoring the entire live file
+would rewind both brands. Always restore to staging first.
