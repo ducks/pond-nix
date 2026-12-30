@@ -8,6 +8,7 @@ let
       name = vhost;
       value = {
         extraConfig = lib.optionalString (vhost == "stats.getmoist.dev") ''
+          log_skip
           @foreign {
             path /count /count/
             not header_regexp Origin ^https://((research|dryrun|scrapyard|berth|tributary|everyware|bpm|majakka|yhteys|freenet)[.])?getmoist[.]dev$
