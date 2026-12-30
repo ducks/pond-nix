@@ -55,6 +55,23 @@ in
     compression = "zstd";
   };
 
+  # Keep a consistent local copy even when offsite credentials are unavailable.
+  systemd.services.goatcounter-gpd-snapshot = {
+    description = "Snapshot GPD and Moist analytics";
+    startAt = "*-*-* 02:50:00";
+    serviceConfig = { Type = "oneshot"; User = "goatcounter"; };
+    script = ''
+      dir=/var/lib/goatcounter-gpd
+      if [ -s "$dir/goatcounter.db" ]; then
+        umask 077
+        tmp="$dir/snapshot.tmp"
+        ${pkgs.sqlite}/bin/sqlite3 -readonly "$dir/goatcounter.db" ".timeout 10000" ".backup '$tmp'" || exit 1
+        test "$(${pkgs.sqlite}/bin/sqlite3 -readonly "$tmp" 'PRAGMA integrity_check')" = ok || exit 1
+        ${pkgs.coreutils}/bin/mv -f "$tmp" "$dir/snapshot.sqlite" || exit 1
+      fi
+    '';
+  };
+
   # ---- layer 2: off-box, encrypted, pruned -------------------------------------
   services.restic.backups.offsite = {
     paths = statePaths;
@@ -66,14 +83,7 @@ in
     ];
     backupPrepareCommand = ''
       ${pkgs.systemd}/bin/systemctl start woodpecker-backup.service || exit 1
-      dir=/var/lib/goatcounter-gpd
-      if [ -s "$dir/goatcounter.db" ]; then
-        umask 077
-        tmp="$dir/snapshot.tmp"
-        ${pkgs.sqlite}/bin/sqlite3 -readonly "$dir/goatcounter.db" ".timeout 10000" ".backup '$tmp'" || exit 1
-        test "$(${pkgs.sqlite}/bin/sqlite3 -readonly "$tmp" 'PRAGMA integrity_check')" = ok || exit 1
-        ${pkgs.coreutils}/bin/mv -f "$tmp" "$dir/snapshot.sqlite" || exit 1
-      fi
+      ${pkgs.systemd}/bin/systemctl start goatcounter-gpd-snapshot.service || exit 1
       dir=/var/lib/goatcounter-hotbrown
       if [ -s "$dir/goatcounter.db" ]; then
         umask 077

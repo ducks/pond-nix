@@ -7,7 +7,14 @@ let
     map (vhost: {
       name = vhost;
       value = {
-        extraConfig = ''
+        extraConfig = lib.optionalString (vhost == "stats.getmoist.dev") ''
+          @foreign {
+            path /count /count/
+            not header_regexp Origin ^https://((research|dryrun|scrapyard|berth|tributary|everyware|bpm|majakka|yhteys|freenet)[.])?getmoist[.]dev$
+            not header_regexp Referer ^https://((research|dryrun|scrapyard|berth|tributary|everyware|bpm|majakka|yhteys|freenet)[.])?getmoist[.]dev/
+          }
+          respond @foreign 403
+        '' + ''
           reverse_proxy localhost:${toString instance.port}
         '';
       };

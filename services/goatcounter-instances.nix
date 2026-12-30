@@ -90,7 +90,10 @@
     port = 8091;
     workDir = "/var/lib/goatcounter-gpd";
     dbPath = "/var/lib/goatcounter-gpd/goatcounter.db";
-    vhosts = [ "stats.generalpurpose.design" ];
-    dnsRecords = [ { domain = "generalpurpose.design"; host = "stats"; } ];
+    vhosts = [ "stats.generalpurpose.design" "stats.getmoist.dev" ];
+    dnsRecords = [
+      { domain = "generalpurpose.design"; host = "stats"; }
+      { domain = "getmoist.dev"; host = "stats"; }
+    ];
   }
 ]
